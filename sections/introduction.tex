@@ -16,209 +16,38 @@ Rigorous benchmarking of long-read isoform identification and quantification met
 
 An ideal benchmark would combine well-defined transcript structures, expression within a cellular context, unambiguous read-level ground truth and the complexity of alternative splicing. However, no commonly used benchmarking strategy satisfies all four criteria. Synthetic spike-in controls, such as Spike-In RNA Variants (SIRVs) and Sequins, provide predefined transcript structures and nominal abundance ratios but lack endogenous transcriptional regulation and RNA processing. Moreover, isoform-specific differences in molecule integrity, reverse transcription, amplification, library recovery and sequencing efficiency can shift the observed composition away from the specified input mixture. Consequently, discrepancies between estimated and expected abundances may reflect experimental or sampling variation rather than computational error. Because individual molecules are not isoform-barcoded, the true origin of partial or ambiguous reads also remains unknown. Conversely, benchmarks derived from biological samples preserve native cellular context but lack definitive isoform-level ground truth, often requiring proxy evaluations such as cross-method consensus that cannot establish the complete set of true isoforms present in the sample \citep{steijger2013, pardopalacios2024b}.
 
-Critically, existing benchmarks rarely provide read-level truth assignments for partial or ambiguous reads, despite such reads being pervasive in long-read RNA sequencing datasets. This limitation hinders principled assessment of both isoform reconstruction and quantification accuracy, particularly in complex genes where multiple isoforms share substantial sequence overlap. Together, these considerations underscore the need for benchmarking frameworks that combine biological realism with absolute, read-resolved ground truth.
+Critically, existing benchmarks rarely provide read-level truth assignments for partial or ambiguous reads, despite such reads being pervasive in long-read RNA sequencing datasets. This limitation hinders principled assessment of both isoform identification and quantification accuracy, particularly in complex genes where multiple isoforms share substantial sequence overlap. Together, these considerations underscore the need for benchmarking frameworks that combine biological realism with absolute, read-resolved ground truth.
 
 In this work, we address both methodological and benchmarking gaps. First, we introduce the Long Read Alignment Assembler (LRAA), a unified framework for isoform identification and quantification from long-read RNA sequencing data. LRAA combines splice-graph--based structural modeling with an expectation-maximization optimization framework, enabling probabilistic resolution of ambiguous read assignments while retaining sensitivity to novel isoforms. Second, to support rigorous evaluation under biologically realistic conditions, we introduce a benchmarking strategy based on Multiplexed Overexpression of Regulatory Factors (MORFs) \citep{joung2023}, which yields biologically expressed, barcoded isoforms with unambiguous read-level ground truth.
 
 We apply LRAA across simulated and genuine long-read datasets spanning bulk, single-cell, and single-nucleus transcriptomes, and demonstrate its utility in resolving cell-type-specific isoform usage in peripheral blood immune cells as well as disease-associated cryptic splicing in neuronal cells of a human frontal cortex tissue sample from an individual with frontotemporal dementia (FTD).
 
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1544}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1673}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1673}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1769}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1802}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1539}}@{}}
+\begingroup\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{longtable}{@{}l*{6}{>{\centering\arraybackslash}m{0.096\linewidth}}l@{}}
 \caption{\textbf{Capabilities of Related Methods for Long Read-based Isoform Identification and Quantification}}\label{tab:1}\tabularnewline
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\centering
-Tools
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Reference-
-
-guided
-
-Identification
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\emph{De novo} Identification
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Expression Quantification
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Single-cell Transcriptome Applications
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Reference
-\end{minipage} \\
-\midrule\noalign{}
+\toprule
+Tool & Reference-guided & \emph{De novo} & Quantifi\-cation & Alternative TSS/PolyA & ORF prediction & Single-cell & Reference \\
+\midrule
 \endfirsthead
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\centering
-Tools
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Reference-
-
-guided
-
-Identification
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\emph{De novo} Identification
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Expression Quantification
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Single-cell Transcriptome Applications
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Reference
-\end{minipage} \\
-\midrule\noalign{}
+\toprule
+Tool & Reference-guided & \emph{De novo} & Quantifi\-cation & Alternative TSS/PolyA & ORF prediction & Single-cell & Reference \\
+\midrule
 \endhead
-\bottomrule\noalign{}
+\bottomrule
 \endlastfoot
-\begin{minipage}[b]{\linewidth}\centering
-LRAA
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-This study
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\centering
-IsoSeq
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\citep{isoseqnd}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\centering
-IsoQuant
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-**
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\citep{prjibelski2023}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\centering
-Bambu
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-**
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\citep{chen2023}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\centering
-Mandalorion
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\citep{volden2023}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\centering
-StringTie
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\citep{kovaka2019}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\centering
-ESPRESSO
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-*
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\citep{gao2023}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\centering
-Isosceles
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\citep{kabza2024}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\centering
-FLAMES
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓,**
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\citep{tian2021}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\centering
-FLAIR
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\citep{tang2020}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\centering
-TALON
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\citep{wyman2019}
-\end{minipage} \\
-\begin{minipage}[b]{\linewidth}\centering
-Oarfish
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-✓
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-\citep{zarejousheghani2025}
-\end{minipage} \\
+LRAA & ✓ & ✓ & EM & ✓✓ & ✓\textsuperscript{a} & ✓ & This study \\
+IsoSeq & ✓\textsuperscript{b} & ✓ & Count & ✓ &  & ✓ & \citealp{isoseqnd} \\
+IsoQuant & ✓ & ✓ & Count &  &  & ✓\textsuperscript{c} & \citealp{prjibelski2023} \\
+Bambu & ✓ & ✓ & EM &  &  & ** & \citealp{chen2023} \\
+Mandalorion & ✓ & ✓ & Count & ✓✓ &  &  & \citealp{volden2023} \\
+StringTie & ✓ & ✓ & Flow &  &  &  & \citealp{kovaka2019} \\
+ESPRESSO & ✓ & ✓ & EM &  &  & * & \citealp{gao2023} \\
+Isosceles & ✓ &  & EM &  &  & ✓ & \citealp{kabza2024} \\
+FLAMES & ✓ &  & Count & ✓ &  & ✓,** & \citealp{tian2021} \\
+FLAIR & ✓ & ✓\textsuperscript{d} & Count & ✓ & ✓\textsuperscript{e} &  & \citealp{tang2020} \\
+TALON & ✓ &  & Count &  &  & ✓\textsuperscript{f} & \citealp{wyman2019} \\
+Oarfish &  &  & EM &  &  & ✓\textsuperscript{g} & \citealp{zarejousheghani2025} \\
+TranSigner &  &  & EM &  &  &  & \citealp{ji2025} \\
 \end{longtable}
 
-* read to isoform assignments can allow for cell barcode identification
-
-**recently developed Bambu-Clump \citep{sim2025}, Flames-v2 \citep{wang2025}, and Spl-IsoQuant-2 \citep{michielsen2026} support single-cell and/or spatial long-read transcriptomics and were not evaluated here.
+\noindent Reference-guided and \emph{de novo}: isoform identification with and without a gene annotation. Quantification: default handling of reads compatible with several isoforms (EM, probabilistic assignment by expectation maximization; Flow, network flow; Count, each read counted for one isoform or left out). Alternative TSS/PolyA: ✓, reports isoforms that share all splice junctions but differ in their ends; ✓✓, also outputs the TSS and PolyA sites. ORF prediction: predicts coding regions of novel isoforms. Single-cell: per-cell isoform counts from barcoded reads. \textsuperscript{a}Separate step using TransDecoder. \textsuperscript{b}Annotation applied after isoform identification, by pigeon. \textsuperscript{c}Experimental in v3.13. \textsuperscript{d}Requires a splice-junction file, which can be derived from the long reads. \textsuperscript{e}Optional; uses annotated start codons. \textsuperscript{f}Without UMI handling. \textsuperscript{g}Requires UMI-deduplicated input. *Read-to-isoform assignments can allow for cell barcode identification. **Recently developed Bambu-Clump \citep{sim2025}, Flames-v2 \citep{wang2025}, and Spl-IsoQuant-2 \citep{michielsen2026} support single-cell and/or spatial long-read transcriptomics and were not evaluated here.\par\endgroup
