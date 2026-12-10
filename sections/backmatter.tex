@@ -6,6 +6,14 @@ This work was supported by Broad Clinical Labs, a collaboration agreement betwee
 
 \emph{AI assistance disclosure}: Generative AI tools were used to assist with drafting and editing text and with assisting software development efforts. All AI-generated content was reviewed, tested, and revised by the authors, who take full responsibility for the final manuscript and software.
 
+\section*{Competing interests}
+
+This work was supported in part by Pacific Biosciences of California, Inc., through a collaboration agreement with the Broad Institute (Broad Clinical Labs). \reviewnote{list any author employment, equity or advisory roles; otherwise: the authors declare no other competing interests}
+
+\section*{Data availability}
+
+Sequencing data generated in this study are available from the NCBI Sequence Read Archive: the SIRV and whole-transcriptome Kinnex libraries (SRR39095152--SRR39095163) and the MORF Kinnex and ONT libraries (SRR39261688, SRR39261689). The FTD single-nucleus data derive from a human donor and are available under controlled access from dbGaP (phs004880.v1.p1). The PBMC single-cell Kinnex data are a public PacBio dataset, and the A549 and MCF7 ONT data come from the SG-NEx project. Simulated reads, the isoform predictions of all benchmarked methods and the derived single-cell tables are deposited on Zenodo. Locations are given in the Data Resources Table below, and per-library read counts in \textbf{Supplementary Table~4}.
+
 \textbf{Data Resources Table}
 
 Reads, aligned reads and aligned read lengths of each library are given in \textbf{Supplementary Table~4}.
@@ -146,3 +154,8 @@ Release v0.53.0
 \url{https://github.com/MethodsDev/LongReadAlignmentAssembler/releases/tag/LRAA_v0.53.0}
 \end{minipage} \\
 \end{longtable}
+
+\section*{Code availability}
+
+All LRAA source code, WDL workflows, and documentation are publicly available at \url{https://github.com/MethodsDev/LongReadAlignmentAssembler} under the BSD 3-Clause License. The analyses in this paper used LRAA release v0.53.0 (Zenodo: \pending{DOI}\reviewnote{archive the v0.53.0 release on Zenodo}; \url{https://github.com/MethodsDev/LongReadAlignmentAssembler/releases/tag/LRAA_v0.53.0}; Docker image \texttt{us-central1-docker.pkg.dev/methods-dev-lab/lraa/lraa:0.53.0}). \textbf{Supplementary Code}: the benchmarking framework and scripts for reproducible data analyses are available at \url{https://github.com/MethodsDev/LRAA_Isoform_ID_n_Quant_Bmark_Platform} (Zenodo: \pending{DOI}\reviewnote{archive the public repository release on Zenodo}), together with all differential isoform usage events of the single-cell analyses (\texttt{supp\_tables/differential\_usage\_all\_events.zip}).
+
