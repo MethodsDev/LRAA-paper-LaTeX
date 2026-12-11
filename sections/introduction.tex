@@ -18,7 +18,7 @@ An ideal benchmark would combine well-defined transcript structures, expression 
 
 Critically, existing benchmarks rarely provide read-level truth assignments for partial or ambiguous reads, despite such reads being pervasive in long-read RNA sequencing datasets. This limitation hinders principled assessment of both isoform identification and quantification accuracy, particularly in complex genes where multiple isoforms share substantial sequence overlap. Together, these considerations underscore the need for benchmarking frameworks that combine biological realism with absolute, read-resolved ground truth.
 
-In this work, we address both methodological and benchmarking gaps. First, we introduce the Long Read Alignment Assembler (LRAA), a unified framework for isoform identification and quantification from long-read RNA sequencing data. LRAA combines splice-graph--based structural modeling with an expectation-maximization optimization framework, enabling probabilistic resolution of ambiguous read assignments while retaining sensitivity to novel isoforms. Of the methods in \textbf{Table~\ref{tab:1}}, LRAA is the only one that provides all of the listed capabilities: reference-guided and \emph{de novo} isoform identification, quantification by expectation maximization, reporting of alternative TSS and PolyA sites, ORF prediction and single-cell isoform counts. Second, to support rigorous evaluation under biologically realistic conditions, we introduce a benchmarking strategy based on Multiplexed Overexpression of Regulatory Factors (MORFs) \citep{joung2023}, which yields biologically expressed, barcoded isoforms with unambiguous read-level ground truth.
+In this work, we address both methodological and benchmarking gaps. First, we introduce the Long Read Alignment Assembler (LRAA), a unified framework for isoform identification and quantification from long-read RNA sequencing data. LRAA combines splice-graph--based structural modeling with an expectation-maximization optimization framework, enabling probabilistic resolution of ambiguous read assignments while retaining sensitivity to novel isoforms. Of the methods in \textbf{Table~\ref{tab:1}}, LRAA is the only one that provides all of the listed capabilities: reference-guided and \emph{de novo} isoform identification, quantification by expectation maximization, reporting of alternative TSS and PolyA sites, \emph{de novo} ORF prediction and single-cell isoform counts. Second, to support rigorous evaluation under biologically realistic conditions, we introduce a benchmarking strategy based on Multiplexed Overexpression of Regulatory Factors (MORFs) \citep{joung2023}, which yields biologically expressed, barcoded isoforms with unambiguous read-level ground truth.
 
 We apply LRAA across simulated and genuine long-read datasets spanning bulk, single-cell, and single-nucleus transcriptomes, and demonstrate its utility in resolving cell-type-specific isoform usage in peripheral blood immune cells as well as disease-associated cryptic splicing in neuronal cells of a human frontal cortex tissue sample from an individual with frontotemporal dementia (FTD).
 
@@ -26,27 +26,27 @@ We apply LRAA across simulated and genuine long-read datasets spanning bulk, sin
 \begin{longtable}{@{}l*{6}{>{\centering\arraybackslash}m{0.096\linewidth}}l@{}}
 \caption{\textbf{Capabilities of Related Methods for Long Read-based Isoform Identification and Quantification}}\label{tab:1}\tabularnewline
 \toprule
-Tool & Reference-guided & \emph{De novo} & Quantifi\-cation & Alternative TSS/PolyA & ORF prediction & Single-cell & Reference \\
+Tool & Reference-guided & \emph{De novo} & Quantifi\-cation & Alternative TSS/PolyA & \emph{De novo} ORF prediction & Single-cell & Reference \\
 \midrule
 \endfirsthead
 \toprule
-Tool & Reference-guided & \emph{De novo} & Quantifi\-cation & Alternative TSS/PolyA & ORF prediction & Single-cell & Reference \\
+Tool & Reference-guided & \emph{De novo} & Quantifi\-cation & Alternative TSS/PolyA & \emph{De novo} ORF prediction & Single-cell & Reference \\
 \midrule
 \endhead
 \bottomrule
 \endlastfoot
-LRAA & ✓ & ✓ & EM & ✓✓ & ✓\textsuperscript{a} & ✓ & This study \\
-IsoSeq & ✓\textsuperscript{b} & ✓ & Count & ✓ &  & ✓ & \citealp{isoseqnd} \\
-IsoQuant & ✓ & ✓ & Count &  &  & ✓\textsuperscript{c} & \citealp{prjibelski2023} \\
-Bambu & ✓ & ✓ & EM &  &  & ** & \citealp{chen2023} \\
+LRAA & ✓ & ✓ & EM & ✓✓ & ✓ & ✓ & This study \\
+IsoSeq & ✓\textsuperscript{a} & ✓ & Count & ✓ &  & ✓ & \citealp{isoseqnd} \\
+IsoQuant & ✓ & ✓ & Count &  &  & ✓ & \citealp{prjibelski2023} \\
+Bambu & ✓ & ✓ & EM &  &  &  & \citealp{chen2023} \\
 Mandalorion & ✓ & ✓ & Count & ✓✓ &  &  & \citealp{volden2023} \\
 StringTie & ✓ & ✓ & Flow &  &  &  & \citealp{kovaka2019} \\
-ESPRESSO & ✓ & ✓ & EM &  &  & * & \citealp{gao2023} \\
+ESPRESSO & ✓ & ✓ & EM &  &  &  & \citealp{gao2023} \\
 Isosceles & ✓ &  & EM &  &  & ✓ & \citealp{kabza2024} \\
-FLAMES & ✓ &  & Count & ✓ &  & ✓,** & \citealp{tian2021} \\
-FLAIR & ✓ & ✓\textsuperscript{d} & Count & ✓ & ✓\textsuperscript{e} &  & \citealp{tang2020} \\
-TALON & ✓ &  & Count &  &  & ✓\textsuperscript{f} & \citealp{wyman2019} \\
-Oarfish &  &  & EM &  &  & ✓\textsuperscript{g} & \citealp{zarejousheghani2025} \\
+FLAMES & ✓ &  & Count & ✓ &  & ✓ & \citealp{tian2021} \\
+FLAIR & ✓ & ✓ & Count & ✓ &  &  & \citealp{tang2020} \\
+TALON & ✓ &  & Count &  &  & ✓ & \citealp{wyman2019} \\
+Oarfish &  &  & EM &  &  & ✓ & \citealp{zarejousheghani2025} \\
 \end{longtable}
 
-\noindent Reference-guided and \emph{de novo}: isoform identification with and without a gene annotation. Quantification: default handling of reads compatible with several isoforms (EM, probabilistic assignment by expectation maximization; Flow, network flow; Count, each read counted for one isoform or left out). Alternative TSS/PolyA: ✓, reports isoforms that share all splice junctions but differ in their ends; ✓✓, also outputs the TSS and PolyA sites. ORF prediction: predicts coding regions of novel isoforms. Single-cell: per-cell isoform counts from barcoded reads. \textsuperscript{a}Separate step using TransDecoder. \textsuperscript{b}Annotation applied after isoform identification, by pigeon. \textsuperscript{c}Experimental in v3.13. \textsuperscript{d}Requires a splice-junction file, which can be derived from the long reads. \textsuperscript{e}Optional; uses annotated start codons. \textsuperscript{f}Without UMI handling. \textsuperscript{g}Requires UMI-deduplicated input. *Read-to-isoform assignments can allow for cell barcode identification. **Recently developed Bambu-Clump \citep{sim2025}, Flames-v2 \citep{wang2025}, and Spl-IsoQuant-2 \citep{michielsen2026} support single-cell and/or spatial long-read transcriptomics and were not evaluated here.\par\endgroup
+\noindent Reference-guided and \emph{de novo}: isoform identification with and without a gene annotation. Quantification: default handling of reads compatible with several isoforms (EM, probabilistic assignment by expectation maximization; Flow, network flow; Count, each read counted for one isoform or left out). Alternative TSS/PolyA: ✓, reports isoforms that share all splice junctions but differ in their ends; ✓✓, also outputs the TSS and PolyA sites. \emph{De novo} ORF prediction: predicts the coding regions of isoforms without relying on annotated start codons. Single-cell: per-cell isoform counts from barcoded reads, in the version evaluated. \textsuperscript{a}Annotation applied after isoform identification, by pigeon. Recently developed single-cell or spatial versions of Bambu (Bambu-Clump; \citealp{sim2025}), FLAMES (FLAMES v2; \citealp{wang2025}) and IsoQuant (Spl-IsoQuant-2; \citealp{michielsen2026}) were not evaluated here.\par\endgroup
